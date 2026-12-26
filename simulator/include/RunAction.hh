@@ -1,32 +1,21 @@
-// include/RunAction.hh
 #ifndef RUNACTION_HH
 #define RUNACTION_HH
 
 #include "G4UserRunAction.hh"
-#include "globals.hh"
-#include <fstream>
 
 class G4Run;
+class GeneratorConfig;
 
+// Books the event table and writes it to a ROOT file.
 class RunAction : public G4UserRunAction {
 public:
-    RunAction();
-    virtual ~RunAction();
-    
-    virtual void BeginOfRunAction(const G4Run*);
-    virtual void EndOfRunAction(const G4Run*);
-    
-    // Methods to collect data from EventAction
-    void AddEventData(G4double energy, G4String particle, G4int decayType);
-    
+    explicit RunAction(const GeneratorConfig& config);
+
+    void BeginOfRunAction(const G4Run*) override;
+    void EndOfRunAction(const G4Run*) override;
+
 private:
-    std::ofstream outputFile;
-    G4int totalEvents;
-    G4double totalEnergy;
-    
-    // Counters for different decay types
-    G4int singleBetaCount;
-    G4int doubleBetaCount;
+    const GeneratorConfig& fConfig;
 };
 
-#endif // RUNACTION_HH
+#endif

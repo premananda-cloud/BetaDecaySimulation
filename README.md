@@ -5,17 +5,18 @@ See [the plan](docs/simulator/plan.md).
 
 ## Status
 
-Phase 0 (setup and refactor) is in place. The simulator builds and runs, but:
+Phases 0 and 1 are in place:
 
-- it fires a single electron with a uniform energy up to the carbon-14 endpoint;
-- it does not record energy deposits yet, so the output file reports no events;
-- it does not simulate double beta decay yet.
+- 2νββ and 0νββ decays are generated with [BxDecay0](https://github.com/BxCppDev/bxdecay0) (tested with Ge-76);
+- generated electron energies are written to a ROOT file ([format](docs/simulator/output.md));
+- there is no real detector yet, so no deposited energy is recorded.
 
 ## Quick start
 
 ```bash
 scripts/setup.sh          # install dependencies, build, test
-scripts/run.sh run.mac    # batch run, output lands in build/
+scripts/run.sh run.mac    # 2νββ batch run, output lands in build/
+scripts/run.sh run_0nubb.mac
 scripts/run.sh            # interactive window (needs a display and OpenGL)
 ```
 

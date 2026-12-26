@@ -1,4 +1,5 @@
 # init_vis.mac - Initialize visualization session
+/run/initialize
 /vis/open OGL
 /vis/drawVolume
 /vis/viewer/set/viewpointThetaPhi 45 45

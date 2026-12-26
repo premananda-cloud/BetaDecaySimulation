@@ -3,12 +3,10 @@
 #include "G4UImanager.hh"
 #include "G4VisExecutive.hh"
 #include "G4UIExecutive.hh"
-#include "G4ScoringManager.hh"
 
 #include "DetectorConstruction.hh"
 #include "PhysicsList.hh"
 #include "ActionInitialization.hh"
-#include "BetaDecay.hh"
 
 int main(int argc, char** argv) {
     // Detect interactive mode (if no arguments) and define UI session
@@ -20,17 +18,12 @@ int main(int argc, char** argv) {
     // Construct the run manager
     auto* runManager = G4RunManagerFactory::CreateRunManager();
     
-    // Enable scoring manager (optional, for advanced scoring)
-    G4ScoringManager::GetScoringManager();
-    
     // Set mandatory initialization classes
     runManager->SetUserInitialization(new DetectorConstruction());
     runManager->SetUserInitialization(new PhysicsList());
     runManager->SetUserInitialization(new ActionInitialization());
     
-    // Initialize G4 kernel
-    runManager->Initialize();
-    
+    // Macros call /run/initialize, so they can set the thread count first.
     G4UImanager* UImanager = G4UImanager::GetUIpointer();
     G4int status = 0;
 

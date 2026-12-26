@@ -1,52 +1,36 @@
-// src/EventAction.cc
 #include "EventAction.hh"
-#include "RunAction.hh"
+#include "PrimaryGeneratorAction.hh"
+
+#include "G4AnalysisManager.hh"
+#include "G4Electron.hh"
 #include "G4Event.hh"
+#include "G4PrimaryParticle.hh"
+#include "G4PrimaryVertex.hh"
+#include "G4RunManager.hh"
 #include "G4SystemOfUnits.hh"
-#include <iostream>
 
-EventAction::EventAction(RunAction* runAction)
-    : G4UserEventAction(), fRunAction(runAction),
-      fEventID(0), fTotalEnergy(0.0), 
-      fNumElectrons(0), fDecayType(1) {}
-
-EventAction::~EventAction() {}
-
-void EventAction::BeginOfEventAction(const G4Event* event) {
-    fEventID = event->GetEventID();
-    fTotalEnergy = 0.0;
-    fNumElectrons = 0;
-    fDecayType = 1;  // Default to single beta
-    
-    // Print progress every 100 events
-    if (fEventID % 100 == 0) {
-        G4cout << "Processing event " << fEventID << "..." << G4endl;
-    }
-}
+#include <vector>
 
 void EventAction::EndOfEventAction(const G4Event* event) {
-    // Send data to RunAction for file output
-    if (fNumElectrons > 0) {
-        // Simple heuristic: >1 electron might be double beta
-        if (fNumElectrons >= 2) {
-            fDecayType = 2;  // Double beta
-        }
-        
-        fRunAction->AddEventData(fTotalEnergy, "e-", fDecayType);
+    std::vector<G4double> energies;
+    G4double sum = 0.0;
+    for (G4int i = 0; i < event->GetNumberOfPrimaryVertex(); ++i) {
+        const auto* particle = event->GetPrimaryVertex(i)->GetPrimary();
+        if (particle->GetParticleDefinition() != G4Electron::Definition()) continue;
+        energies.push_back(particle->GetKineticEnergy() / keV);
+        sum += energies.back();
     }
-}
 
-void EventAction::AddTrack(G4double energy, G4String particleName,
-                          G4double x, G4double y, G4double z,
-                          G4int decayType) {
-    fTotalEnergy += energy;
-    
-    if (particleName == "e-") {
-        fNumElectrons++;
-    }
-    
-    // Store decay type if provided
-    if (decayType == 2) {
-        fDecayType = 2;
-    }
+    const auto* generator = static_cast<const PrimaryGeneratorAction*>(
+        G4RunManager::GetRunManager()->GetUserPrimaryGeneratorAction());
+
+    auto* analysis = G4AnalysisManager::Instance();
+    analysis->FillNtupleIColumn(0, event->GetEventID());
+    analysis->FillNtupleSColumn(1, generator->Isotope());
+    analysis->FillNtupleSColumn(2, generator->Mode());
+    analysis->FillNtupleIColumn(3, static_cast<G4int>(energies.size()));
+    analysis->FillNtupleDColumn(4, sum);
+    analysis->FillNtupleDColumn(5, energies.size() > 0 ? energies[0] : 0.0);
+    analysis->FillNtupleDColumn(6, energies.size() > 1 ? energies[1] : 0.0);
+    analysis->AddNtupleRow();
 }

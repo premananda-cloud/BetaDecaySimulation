@@ -1,0 +1,7 @@
+# Batch run, 0nubb. Needs no display. Output: bb_0nubb.root
+/run/initialize
+/bb/isotope Ge76
+/bb/mode 0nubb
+/analysis/setFileName bb_0nubb.root
+/random/setSeeds 12345 67890
+/run/beamOn 10000

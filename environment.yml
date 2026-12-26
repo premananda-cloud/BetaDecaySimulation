@@ -2,6 +2,7 @@
 name: betadecay
 channels:
   - conda-forge
+  - nodefaults
 dependencies:
   - geant4=11.5.0
   - bxdecay0=1.2.2
@@ -9,3 +10,7 @@ dependencies:
   - ninja
   - cxx-compiler
   - make
+  # for the tests (and later the presenter)
+  - python
+  - numpy
+  - uproot

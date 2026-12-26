@@ -8,27 +8,31 @@ else()
   find_package(Geant4 11 REQUIRED)
 endif()
 include(${Geant4_USE_FILE})
+find_package(BxDecay0 1.2 REQUIRED CONFIG)
 
 add_executable(BetaDecaySimulation
   src/main.cc
   src/ActionInitialization.cc
-  src/BetaDecay.cc
   src/DetectorConstruction.cc
   src/EventAction.cc
+  src/GeneratorConfig.cc
   src/PhysicsList.cc
+  src/PrimaryGeneratorAction.cc
   src/RunAction.cc
 )
 target_compile_features(BetaDecaySimulation PRIVATE cxx_std_17)
 target_include_directories(BetaDecaySimulation PRIVATE include)
-target_link_libraries(BetaDecaySimulation PRIVATE ${Geant4_LIBRARIES})
+target_link_libraries(BetaDecaySimulation PRIVATE ${Geant4_LIBRARIES} BxDecay0::BxDecay0)
 
 # Macros sit next to the executable so it can be run from the build folder.
-foreach(macro run.mac vis.mac init_vis.mac)
+foreach(macro run.mac run_0nubb.mac vis.mac init_vis.mac)
   configure_file(macros/${macro} ${PROJECT_BINARY_DIR}/${macro} COPYONLY)
 endforeach()
 
 enable_testing()
-add_test(NAME batch_smoke COMMAND BetaDecaySimulation run.mac
-         WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_test(NAME generator
+         COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tests/test_generator.py
+                 $<TARGET_FILE:BetaDecaySimulation>)
 
 install(TARGETS BetaDecaySimulation DESTINATION bin)

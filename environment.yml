@@ -1,0 +1,11 @@
+# Built and tested on linux-64. The same versions exist for osx-64 and osx-arm64.
+name: betadecay
+channels:
+  - conda-forge
+dependencies:
+  - geant4=11.5.0
+  - bxdecay0=1.2.2
+  - cmake>=3.16
+  - ninja
+  - cxx-compiler
+  - make

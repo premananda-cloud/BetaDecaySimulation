@@ -1,4 +1,4 @@
-// src/main.cpp (UPDATED VERSION)
+// src/main.cc
 #include "G4RunManagerFactory.hh"
 #include "G4UImanager.hh"
 #include "G4VisExecutive.hh"
@@ -31,29 +31,25 @@ int main(int argc, char** argv) {
     // Initialize G4 kernel
     runManager->Initialize();
     
-    // Initialize visualization
-    G4VisManager* visManager = new G4VisExecutive();
-    visManager->Initialize();
-    
-    // Get the pointer to the UI manager
     G4UImanager* UImanager = G4UImanager::GetUIpointer();
-    
-    // Process macro or start UI session
+    G4int status = 0;
+
     if (!ui) {
-        // batch mode: execute macro file
-        G4String command = "/control/execute ";
-        G4String fileName = argv[1];
-        UImanager->ApplyCommand(command + fileName);
+        // Batch mode: no visualization, so no display is needed
+        const G4String fileName = argv[1];
+        status = UImanager->ApplyCommand("/control/execute " + fileName);
     } else {
-        // interactive mode
+        // Interactive mode
+        G4VisManager* visManager = new G4VisExecutive();
+        visManager->Initialize();
         UImanager->ApplyCommand("/control/execute init_vis.mac");
         ui->SessionStart();
         delete ui;
+        delete visManager;
     }
-    
+
     // Job termination
-    delete visManager;
     delete runManager;
-    
-    return 0;
+
+    return status == 0 ? 0 : 1;
 }

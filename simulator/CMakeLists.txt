@@ -1,54 +1,34 @@
-cmake_minimum_required(VERSION 3.16 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.16)
+project(BetaDecaySimulation LANGUAGES CXX)
 
-project(BetaDecaySimulation)
-
-#----------------------------------------------------------------------------
-# Find Geant4 package, activating all available UI and Vis drivers by default
-# You can set WITH_GEANT4_UIVIS to OFF via the command line or ccmake/cmake-gui
-# to build a batch mode only executable
-#
-option(WITH_GEANT4_UIVIS "Build example with Geant4 UI and Vis drivers" ON)
+option(WITH_GEANT4_UIVIS "Build with Geant4 UI and visualization drivers" ON)
 if(WITH_GEANT4_UIVIS)
-  find_package(Geant4 REQUIRED ui_all vis_all)
+  find_package(Geant4 11 REQUIRED ui_all vis_all)
 else()
-  find_package(Geant4 REQUIRED)
+  find_package(Geant4 11 REQUIRED)
 endif()
-
-#----------------------------------------------------------------------------
-# Setup Geant4 include directories and compile definitions
-#
 include(${Geant4_USE_FILE})
 
-#----------------------------------------------------------------------------
-# Locate sources and headers for this project
-#
-include_directories(${PROJECT_SOURCE_DIR}/include 
-                    ${Geant4_INCLUDE_DIR})
+add_executable(BetaDecaySimulation
+  src/main.cc
+  src/ActionInitialization.cc
+  src/BetaDecay.cc
+  src/DetectorConstruction.cc
+  src/EventAction.cc
+  src/PhysicsList.cc
+  src/RunAction.cc
+)
+target_compile_features(BetaDecaySimulation PRIVATE cxx_std_17)
+target_include_directories(BetaDecaySimulation PRIVATE include)
+target_link_libraries(BetaDecaySimulation PRIVATE ${Geant4_LIBRARIES})
 
-file(GLOB sources ${PROJECT_SOURCE_DIR}/src/*.cc)
-file(GLOB headers ${PROJECT_SOURCE_DIR}/include/*.hh)
-
-#----------------------------------------------------------------------------
-# Add the executable, and link it to the Geant4 libraries
-#
-add_executable(BetaDecaySimulation ${sources} ${headers})
-target_link_libraries(BetaDecaySimulation ${Geant4_LIBRARIES})
-
-#----------------------------------------------------------------------------
-# Copy all scripts to the build directory
-#
-set(BETADECAY_SCRIPTS
-  )
-
-foreach(_script ${BETADECAY_SCRIPTS})
-  configure_file(
-    ${PROJECT_SOURCE_DIR}/${_script}
-    ${PROJECT_BINARY_DIR}/${_script}
-    COPYONLY
-    )
+# Macros sit next to the executable so it can be run from the build folder.
+foreach(macro run.mac vis.mac init_vis.mac)
+  configure_file(macros/${macro} ${PROJECT_BINARY_DIR}/${macro} COPYONLY)
 endforeach()
 
-#----------------------------------------------------------------------------
-# Install the executable to 'bin' directory under CMAKE_INSTALL_PREFIX
-#
+enable_testing()
+add_test(NAME batch_smoke COMMAND BetaDecaySimulation run.mac
+         WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
+
 install(TARGETS BetaDecaySimulation DESTINATION bin)

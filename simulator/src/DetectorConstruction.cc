@@ -30,7 +30,7 @@ G4VPhysicalVolume* DetectorConstruction::Construct() {
     
     // Create source volume (where beta decays happen)
     G4double sourceSize = 1.0*cm;
-    G4Material* sourceMat = nist->FindOrBuildMaterial("G4_CARBON");  // Carbon-14 source
+    G4Material* sourceMat = nist->FindOrBuildMaterial("G4_C");  // Carbon-14 source
     
     G4Box* solidSource = new G4Box("Source", sourceSize/2, sourceSize/2, sourceSize/2);
     G4LogicalVolume* logicSource = new G4LogicalVolume(solidSource, sourceMat, "Source");

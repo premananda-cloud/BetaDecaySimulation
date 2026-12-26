@@ -10,8 +10,11 @@ Each run overwrites the file of the same name.
 | `n_electrons` | Number of primary electrons |
 | `sum_electron_keV` | Summed kinetic energy of the primary electrons |
 | `e1_keV`, `e2_keV` | Individual electron energies (0 if absent) |
+| `edep_keV` | Energy deposited in the crystal |
+| `x_mm`, `y_mm`, `z_mm` | Decay position, relative to the crystal centre |
 
-These are generated energies, not detector measurements.
+`sum_electron_keV` is what was generated; `edep_keV` is what the crystal absorbed, with
+perfect resolution (see [physics.md](physics.md)).
 
 ```python
 import uproot
@@ -22,6 +25,8 @@ events = uproot.open("build/bb_events.root")["events"].arrays(library="np")
 
 | Command | Default |
 |---|---|
+| `/bb/detector/radius <value> <unit>` | 4 cm; before `/run/initialize` |
+| `/bb/detector/height <value> <unit>` | 8 cm; before `/run/initialize` |
 | `/bb/isotope <name>` | `Ge76` |
 | `/bb/mode 2nubb\|0nubb` | `2nubb` |
 | `/analysis/setFileName <file>` | `bb_events.root` |

@@ -13,6 +13,7 @@ find_package(BxDecay0 1.2 REQUIRED CONFIG)
 add_executable(BetaDecaySimulation
   src/main.cc
   src/ActionInitialization.cc
+  src/CrystalSD.cc
   src/DetectorConstruction.cc
   src/EventAction.cc
   src/GeneratorConfig.cc
@@ -33,6 +34,9 @@ enable_testing()
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_test(NAME generator
          COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tests/test_generator.py
+                 $<TARGET_FILE:BetaDecaySimulation>)
+add_test(NAME detector
+         COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tests/test_detector.py
                  $<TARGET_FILE:BetaDecaySimulation>)
 
 install(TARGETS BetaDecaySimulation DESTINATION bin)

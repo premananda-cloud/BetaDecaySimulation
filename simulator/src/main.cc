@@ -19,9 +19,10 @@ int main(int argc, char** argv) {
     auto* runManager = G4RunManagerFactory::CreateRunManager();
     
     // Set mandatory initialization classes
-    runManager->SetUserInitialization(new DetectorConstruction());
+    auto* detector = new DetectorConstruction();
+    runManager->SetUserInitialization(detector);
     runManager->SetUserInitialization(new PhysicsList());
-    runManager->SetUserInitialization(new ActionInitialization());
+    runManager->SetUserInitialization(new ActionInitialization(*detector));
     
     // Macros call /run/initialize, so they can set the thread count first.
     G4UImanager* UImanager = G4UImanager::GetUIpointer();

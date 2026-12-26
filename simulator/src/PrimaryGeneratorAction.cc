@@ -1,4 +1,5 @@
 #include "PrimaryGeneratorAction.hh"
+#include "DetectorConstruction.hh"
 #include "GeneratorConfig.hh"
 
 #include "G4AutoLock.hh"
@@ -46,8 +47,9 @@ G4ParticleDefinition* ToGeant4(const bxdecay0::particle& particle) {
 
 }  // namespace
 
-PrimaryGeneratorAction::PrimaryGeneratorAction(const GeneratorConfig& config)
-    : fConfig(config) {}
+PrimaryGeneratorAction::PrimaryGeneratorAction(const GeneratorConfig& config,
+                                               const DetectorConstruction& detector)
+    : fConfig(config), fDetector(detector) {}
 
 PrimaryGeneratorAction::~PrimaryGeneratorAction() = default;
 
@@ -80,10 +82,12 @@ void PrimaryGeneratorAction::GeneratePrimaries(G4Event* event) {
     bxdecay0::event decay;
     fDecay0->shoot(random, decay);
 
+    // All particles of one decay start from the same point in the crystal.
+    const G4ThreeVector position = fDetector.SamplePoint();
+
     for (const auto& particle : decay.get_particles()) {
         const G4double time = particle.has_time() ? particle.get_time() * s : 0.0;
-        // The source sits at the origin until the Phase 2 detector exists.
-        auto* vertex = new G4PrimaryVertex(G4ThreeVector(), time);
+        auto* vertex = new G4PrimaryVertex(position, time);
         vertex->SetPrimary(new G4PrimaryParticle(ToGeant4(particle),
                                                  particle.get_px() * MeV,
                                                  particle.get_py() * MeV,

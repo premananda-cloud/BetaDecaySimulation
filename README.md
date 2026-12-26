@@ -1,15 +1,21 @@
 # Beta Decay Simulation
 
-A Geant4 simulation of double beta decay, currently being rebuilt.
-See [the plan](docs/simulator/plan.md).
+A Geant4 simulation of double beta decay in a germanium detector.
 
 ## Status
 
-Phases 0 and 1 are in place:
+Phases 0 to 2 are complete:
 
-- 2νββ and 0νββ decays are generated with [BxDecay0](https://github.com/BxCppDev/bxdecay0) (tested with Ge-76);
-- generated electron energies are written to a ROOT file ([format](docs/simulator/output.md));
-- there is no real detector yet, so no deposited energy is recorded.
+- 2νββ and 0νββ decays generated with [BxDecay0](https://github.com/BxCppDev/bxdecay0);
+- decays spread through an enriched germanium crystal that records deposited energy;
+- one row per event in a ROOT file.
+
+Energy resolution and backgrounds are not modelled yet.
+
+Docs: [architecture](docs/simulator/architecture.md) ·
+[physics and limitations](docs/simulator/physics.md) ·
+[output and commands](docs/simulator/output.md) ·
+[plan](docs/simulator/plan.md)
 
 ## Quick start
 

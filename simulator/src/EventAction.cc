@@ -1,4 +1,5 @@
 #include "EventAction.hh"
+#include "CrystalSD.hh"
 #include "PrimaryGeneratorAction.hh"
 
 #include "G4AnalysisManager.hh"
@@ -7,6 +8,7 @@
 #include "G4PrimaryParticle.hh"
 #include "G4PrimaryVertex.hh"
 #include "G4RunManager.hh"
+#include "G4SDManager.hh"
 #include "G4SystemOfUnits.hh"
 
 #include <vector>
@@ -32,5 +34,15 @@ void EventAction::EndOfEventAction(const G4Event* event) {
     analysis->FillNtupleDColumn(4, sum);
     analysis->FillNtupleDColumn(5, energies.size() > 0 ? energies[0] : 0.0);
     analysis->FillNtupleDColumn(6, energies.size() > 1 ? energies[1] : 0.0);
+    const auto* crystal = static_cast<const CrystalSD*>(
+        G4SDManager::GetSDMpointer()->FindSensitiveDetector(CrystalSD::Name));
+    analysis->FillNtupleDColumn(7, crystal->Energy() / keV);
+
+    const G4ThreeVector position = event->GetNumberOfPrimaryVertex() > 0
+        ? event->GetPrimaryVertex(0)->GetPosition() : G4ThreeVector();
+    analysis->FillNtupleDColumn(8, position.x() / mm);
+    analysis->FillNtupleDColumn(9, position.y() / mm);
+    analysis->FillNtupleDColumn(10, position.z() / mm);
+
     analysis->AddNtupleRow();
 }

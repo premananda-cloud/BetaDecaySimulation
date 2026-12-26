@@ -10,7 +10,7 @@ RunAction::RunAction(const GeneratorConfig& config) : fConfig(config) {
     analysis->SetNtupleMerging(true);  // one file, not one per thread
 
     // Column order must match EventAction.
-    analysis->CreateNtuple("events", "Generated decays");
+    analysis->CreateNtuple("events", "Simulated decays");
     analysis->CreateNtupleIColumn("event_id");
     analysis->CreateNtupleSColumn("isotope");
     analysis->CreateNtupleSColumn("mode");
@@ -18,6 +18,10 @@ RunAction::RunAction(const GeneratorConfig& config) : fConfig(config) {
     analysis->CreateNtupleDColumn("sum_electron_keV");
     analysis->CreateNtupleDColumn("e1_keV");
     analysis->CreateNtupleDColumn("e2_keV");
+    analysis->CreateNtupleDColumn("edep_keV");
+    analysis->CreateNtupleDColumn("x_mm");
+    analysis->CreateNtupleDColumn("y_mm");
+    analysis->CreateNtupleDColumn("z_mm");
     analysis->FinishNtuple();
 }
 

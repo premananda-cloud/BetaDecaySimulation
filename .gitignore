@@ -20,3 +20,4 @@ target/
 *.swp
 .DS_Store
 spectra.png
+/patch

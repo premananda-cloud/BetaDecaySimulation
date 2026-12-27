@@ -20,6 +20,7 @@ scripts/bbrun.sh delete 1
 | `settings.py` | Checks values and writes the macro |
 | `store.py` | SQLite index and run folders |
 | `runner.py` | Runs the queue, progress, cancel |
+| `study.py` | Vary one setting, find runs that can be reused |
 | `cli.py` | Command line |
 
 ## A run folder

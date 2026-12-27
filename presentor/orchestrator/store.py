@@ -23,6 +23,7 @@ class Run:
     created: str
     message: str
     folder: Path
+    build: str         # fingerprint of the simulator that ran it, "" if unknown
 
     @property
     def data_file(self):
@@ -43,8 +44,11 @@ class Store:
                 "id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, status TEXT NOT NULL,"
                 "settings TEXT NOT NULL, progress INTEGER NOT NULL DEFAULT 0,"
                 "cancel INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL,"
-                "message TEXT NOT NULL DEFAULT '')"
+                "message TEXT NOT NULL DEFAULT '', build TEXT NOT NULL DEFAULT '')"
             )
+            # Databases from before phase 5 lack the column.
+            if "build" not in {row["name"] for row in db.execute("PRAGMA table_info(runs)")}:
+                db.execute("ALTER TABLE runs ADD COLUMN build TEXT NOT NULL DEFAULT ''")
 
     @contextmanager
     def _db(self):
@@ -62,7 +66,7 @@ class Store:
     def _run(self, row):
         return Run(row["id"], row["name"], row["status"],
                    RunSettings(**json.loads(row["settings"])), row["progress"],
-                   row["created"], row["message"], self.folder(row["id"]))
+                   row["created"], row["message"], self.folder(row["id"]), row["build"])
 
     def add(self, settings, name=""):
         created = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -91,7 +95,7 @@ class Store:
         return [self._run(row) for row in rows]
 
     def update(self, run_id, **fields):
-        assert set(fields) <= {"status", "progress", "message"}
+        assert set(fields) <= {"status", "progress", "message", "build"}
         names = ", ".join(f"{name} = ?" for name in fields)
         with self._db() as db:
             db.execute(f"UPDATE runs SET {names} WHERE id = ?", (*fields.values(), run_id))

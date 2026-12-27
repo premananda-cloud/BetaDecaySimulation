@@ -2,6 +2,7 @@
 {% block title %}Run {{ run.id }}{% if run.name %}: {{ run.name }}{% endif %}{% endblock %}
 {% block scripts %}{% if run.status == "done" %}
 <script src="/static/vendor/plotly-basic.min.js" defer></script>
+<script src="/static/plotstyle.js" defer></script>
 <script src="/static/results.js" defer></script>
 {% endif %}{% endblock %}
 {% block main %}

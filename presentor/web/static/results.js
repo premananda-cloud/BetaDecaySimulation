@@ -7,19 +7,10 @@
   let view = root.dataset.view;
   let latest = 0;
 
-  const colour = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const query = () => new URLSearchParams({
     fwhm: form.elements.fwhm.value, window: form.elements.window.value, view,
   });
-  const axis = (title) => ({
-    title: { text: title }, showline: true, linecolor: colour("--ink"),
-    ticks: "outside", showgrid: false, zeroline: false,
-  });
-  const layout = (extra) => ({
-    font: { family: '"IBM Plex Sans", sans-serif', size: 12, color: colour("--ink") },
-    margin: { l: 70, r: 10, t: 10, b: 50 }, paper_bgcolor: "white", plot_bgcolor: "white", ...extra,
-  });
-  const config = { displayModeBar: false, responsive: true };
+  const { colour, axis, layout, config } = plotStyle;
 
   function drawSpectrum(data) {
     const positive = data.values.filter((v) => v > 0);

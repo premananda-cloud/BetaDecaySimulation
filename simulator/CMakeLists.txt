@@ -47,6 +47,9 @@ add_test(NAME web
 add_test(NAME results
          COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/../presentor/tests/test_results.py
                  $<TARGET_FILE:BetaDecaySimulation>)
+add_test(NAME study
+         COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/../presentor/tests/test_study.py
+                 $<TARGET_FILE:BetaDecaySimulation>)
 add_test(NAME detector
          COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tests/test_detector.py
                  $<TARGET_FILE:BetaDecaySimulation>)

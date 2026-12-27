@@ -2,6 +2,20 @@
 
 Newest first. One entry per piece of work: what was done, why, and what is left.
 
+## December 2026: phase 5, compare and study
+
+**Built:** Compare (overlay and settings table) and Study (vary one setting).
+
+**Decisions**
+- Each run records a build hash. Old databases gain the column automatically.
+- A study is described by its web address, so it can be bookmarked; it is not stored.
+- Compare scales curves per decay. Line style separates runs, colour keeps meaning mode.
+- A resolution study uses one simulation and needs the window fraction.
+
+**Checked:** the containment table in `physics.md` is reproduced within statistics;
+runs are reused; browser click-through.
+**Not checked:** other browsers; studies with several million events per point.
+
 ## December 2026: phase 4, visualisation
 
 **Built:** spectrum with adjustable resolution and window, window fraction, decay

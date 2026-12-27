@@ -1,12 +1,23 @@
 """Starts the simulator for queued runs, one at a time."""
 import fcntl
+import hashlib
 import re
 import subprocess
 import threading
 import time
 from contextlib import contextmanager
+from pathlib import Path
 
 PROGRESS = re.compile(rb"--> Event \d+ starts")
+
+
+def fingerprint(simulator):
+    """Identifies what produces results: the program and the pinned dependencies."""
+    digest = hashlib.sha256()
+    for path in (Path(simulator), Path(simulator).parent.parent / "environment.yml"):
+        if path.is_file():
+            digest.update(path.read_bytes())
+    return digest.hexdigest()[:16]
 
 
 @contextmanager
@@ -55,6 +66,7 @@ class Runner:
             self.store.update(run.id, status="failed",
                               message="simulator not built, run scripts/build.sh")
             return
+        self.store.update(run.id, build=fingerprint(self.simulator))
         with open(run.log_file, "wb") as log:
             process = subprocess.Popen([self.simulator, "run.mac"], cwd=run.folder,
                                        stdout=log, stderr=subprocess.STDOUT)

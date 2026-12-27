@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Compare{% endblock %}
+{% block scripts %}{% if result %}{% include "_chart_scripts.html" %}{% endif %}{% endblock %}
+{% block main %}
+<h1>Compare</h1>
+{% if error %}<p{% if runs %} class="error"{% endif %}>{{ error }} <a href="/runs">Go to runs</a></p>{% endif %}
+{% if runs %}
+<form class="row" method="get" action="/compare">
+{% for run in runs %}<input type="hidden" name="id" value="{{ run.id }}">{% endfor %}
+<label>Resolution, FWHM <input type="number" class="short" name="fwhm" value="{{ fwhm }}" step="any"> keV</label>
+<label>Window ± <input type="number" class="short" name="window" value="{{ window }}" step="any"> keV</label>
+<label>Energies <select name="view"><option value="full">All</option><option value="near"{% if view == "near" %} selected{% endif %}>Near 2039 keV</option></select></label>
+<button>Apply</button>
+</form>
+{% endif %}
+{% if result %}
+<div class="section">
+<div id="chart" class="chart"></div>
+<p class="muted">Each curve is scaled per decay. Line style tells runs apart; colour gives the decay mode. Tail runs appear only near 2039 keV.</p>
+<div class="row"><button type="button" id="png">Plot as PNG</button><button type="button" id="svg">Plot as SVG</button></div>
+</div>
+<div class="scroll section">
+<table class="t">
+<thead><tr><th scope="col">Setting or result</th>
+{% for run in runs %}<th scope="col" class="num"><a href="/runs/{{ run.id }}">Run {{ run.id }} {{ run.name }}</a></th>{% endfor %}</tr></thead>
+<tbody>
+{% for row in result.rows %}
+<tr{% if row.differs %} class="differs"{% endif %}><th scope="row">{{ row.label }}{% if row.differs %} (differs){% endif %}</th>
+{% for cell in row.cells %}<td class="num">{{ cell }}</td>{% endfor %}</tr>
+{% endfor %}
+<tr><th scope="row">Contained (%)</th>{% for cell in result.containment %}<td class="num">{{ cell }}</td>{% endfor %}</tr>
+<tr><th scope="row">In window (%)</th>{% for cell in result.fractions %}<td class="num">{{ cell }}</td>{% endfor %}</tr>
+</tbody>
+</table>
+</div>
+<script type="application/json" id="chart-data">{{ result.plot|tojson }}</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Study{% endblock %}
+{% block scripts %}{% include "_chart_scripts.html" %}{% endblock %}
+{% macro field(name, label, unit="", hint="") %}
+<label class="field"><span>{{ label }}</span><input type="text" name="{{ name }}" value="{{ form[name] }}"> {{ unit }}
+{% if hint %}<span class="muted">{{ hint }}</span>{% endif %}</label>
+{% endmacro %}
+{% block main %}
+<h1>Study</h1>
+<form class="form" method="post" action="/study">
+<label class="field"><span>Vary</span><select name="parameter">
+{% for key, text in parameters.items() %}<option value="{{ key }}"{% if form.parameter == key %} selected{% endif %}>{{ text }}</option>{% endfor %}</select></label>
+{{ field("values", "Values", "", "separated by commas") }}
+<label class="field"><span>Show</span><select name="metric">
+<option value="containment">Containment</option><option value="window"{% if form.metric == "window" %} selected{% endif %}>Fraction in window</option></select></label>
+<label class="field"><span>Decay mode</span><select name="mode">
+{% for key, text in mode_names.items() %}<option value="{{ key }}"{% if form.mode == key %} selected{% endif %}>{{ text }}</option>{% endfor %}</select></label>
+{{ field("events", "Events per run", "decays") }}
+<details{% if error %} open{% endif %}><summary>Fixed settings</summary>
+{{ field("radius", "Radius", "cm") }}
+{{ field("height", "Height", "cm") }}
+{{ field("seed", "Seed") }}
+{{ field("window", "Window ±", "keV", "empty: 1.25, or half the FWHM in a resolution study") }}
+</details>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<div><button class="primary">Run study</button></div>
+<p class="muted">Finished runs with the same settings and the same simulator are reused.</p>
+</form>
+{% if rows %}
+<div id="study-results" class="section"{% if pending %} hx-get="/study?{{ query }}" hx-select="#study-results" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+{% if pending %}<p>Runs are still going. This updates by itself.</p>{% endif %}
+<div id="chart" class="chart"></div>
+<div class="scroll"><table class="t">
+<thead><tr><th scope="col">{{ parameters[form.parameter] }}</th><th scope="col" class="num">Decays {{ label }} (%)</th><th scope="col">Run</th></tr></thead>
+<tbody>
+{% for row in rows %}
+<tr><td>{{ "%g"|format(row.value) }}</td><td class="num">{{ row.text or "–" }}</td>
+<td>{% if row.run %}<a href="/runs/{{ row.run.id }}">Run {{ row.run.id }}</a>{% if row.run.status != "done" %}, {{ row.run.status }}{% endif %}{% else %}not run yet{% endif %}</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+<div class="row"><button type="button" id="png">Plot as PNG</button><button type="button" id="svg">Plot as SVG</button><a href="/study.csv?{{ query }}">Table as CSV</a></div>
+<script type="application/json" id="chart-data">{{ plot|tojson }}</script>
+</div>
+{% endif %}
+{% endblock %}

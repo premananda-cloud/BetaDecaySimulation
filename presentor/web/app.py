@@ -2,7 +2,7 @@
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse, Response
@@ -10,10 +10,12 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from orchestrator.runner import Runner
+from orchestrator import study
+from orchestrator.runner import Runner, fingerprint
+from orchestrator.settings import RunSettings
 from orchestrator.store import FINISHED, Store
 
-from . import forms, results
+from . import charts, forms, results
 from .worker import Worker
 
 HERE = Path(__file__).resolve().parent
@@ -219,9 +221,117 @@ def create_app(runs_dir, simulator):
         return redirect("/runs")
 
     @app.get("/compare")
+    def compare(request: Request, fwhm: float = results.DEFAULT_FWHM,
+                window: float = results.DEFAULT_HALF_WINDOW, view: str = "full"):
+        ids = sorted({int(i) for i in request.query_params.getlist("id") if i.isdigit()})
+        context = dict(runs=[], fwhm=fwhm, window=window, view=view, error="", result=None)
+        if not 2 <= len(ids) <= charts.MAX_COMPARED:
+            context["error"] = f"Tick 2 to {charts.MAX_COMPARED} finished runs in the list, then choose Compare."
+            return page(request, "compare.html", **context)
+        context["runs"] = [finished(i) for i in ids]
+        try:
+            if view not in ("full", "near"):
+                raise ValueError("view must be full or near")
+            context["result"] = charts.comparison(context["runs"], fwhm, window, view, MODE_NAMES)
+        except ValueError as error:
+            context["error"] = str(error)
+        return page(request, "compare.html", 422 if context["error"] else 200, **context)
+
+    def study_form():
+        s = RunSettings()
+        return {"parameter": "size", "values": "0.5, 1, 2, 4", "metric": "containment",
+                "mode": "0nubb", "events": str(s.events), "seed": str(s.seed),
+                "radius": f"{s.radius_cm:g}", "height": f"{s.height_cm:g}", "window": ""}
+
+    def read_study(form):
+        """Returns (base settings, values, half window or None), or raises ValueError."""
+        if form["parameter"] not in study.PARAMETERS:
+            raise ValueError("Unknown setting to vary.")
+        if form["metric"] not in ("containment", "window"):
+            raise ValueError("Unknown result to show.")
+        if form["parameter"] == "resolution" and form["metric"] == "containment":
+            raise ValueError("Containment does not depend on resolution. Show the window fraction instead.")
+        values = study.parse_values(form["values"])
+        settings, errors = forms.parse({"name": "", "mode": form["mode"], "radius": form["radius"],
+                                        "height": form["height"], "events": form["events"],
+                                        "seed": form["seed"], "tail": ""})
+        if errors:
+            raise ValueError(" ".join(errors.values()))
+        try:
+            half = float(form["window"]) if form["window"].strip() else None
+        except ValueError:
+            raise ValueError("Window must be a number, or empty.")
+        if half is not None:
+            results.settings(results.DEFAULT_FWHM, half)
+        elif form["parameter"] != "resolution":
+            half = results.DEFAULT_HALF_WINDOW
+        for value in values:  # every point must be possible
+            if form["parameter"] == "resolution":
+                results.settings(value, half if half is not None else value / 2)
+            else:
+                study.settings_for(settings, form["parameter"], value)
+        return settings, values, half
+
+    def study_page(request, form, rows=None, error="", status_code=200):
+        pending = any(r["run"] and r["run"].status in ("queued", "running") for r in rows or [])
+        label = "contained in the crystal" if form["metric"] == "containment" else "in the window"
+        plot = None
+        if rows:
+            points = [{k: r[k] for k in ("value", "y", "error", "limit")}
+                      for r in rows if r["y"] is not None]
+            plot = {"kind": "study", "points": points, "mode": form["mode"],
+                    "x": study.PARAMETERS[form["parameter"]], "y": f"decays {label} (%)"}
+        query = urlencode(form)
+        return page(request, "study.html", status_code, nav="/study", form=form, rows=rows,
+                    error=error, pending=pending, plot=plot, label=label, query=query,
+                    parameters=study.PARAMETERS)
+
+    def study_rows(form):
+        base, values, half = read_study(form)
+        return charts.study(store.list(), fingerprint(runner.simulator), base,
+                            form["parameter"], values, form["metric"], half)
+
     @app.get("/study")
-    def later(request: Request):
-        return page(request, "message.html", title="Not available yet",
-                    text="This screen arrives in a later phase.")
+    def show_study(request: Request):
+        form = study_form()
+        if "parameter" not in request.query_params:
+            return study_page(request, form)
+        form.update({k: v for k, v in request.query_params.items() if k in form})
+        try:
+            return study_page(request, form, study_rows(form))
+        except ValueError as error:
+            return study_page(request, form, error=str(error), status_code=422)
+
+    @app.post("/study")
+    async def start_study(request: Request):
+        sent = await request.form()
+        form = {k: str(sent.get(k, v)) for k, v in study_form().items()}
+        try:
+            base, values, _ = read_study(form)
+            if not runner.simulator.is_file():
+                raise ValueError("The simulator is not built. Run scripts/build.sh.")
+            study.queue_missing(store, base, form["parameter"], values, fingerprint(runner.simulator))
+        except ValueError as error:
+            return study_page(request, form, error=str(error), status_code=422)
+        if store.list("queued"):
+            worker.start()
+        return redirect(f"/study?{urlencode(form)}")
+
+    @app.get("/study.csv")
+    def study_file(request: Request):
+        form = study_form() | {k: v for k, v in request.query_params.items() if k in study_form()}
+        try:
+            rows = study_rows(form)
+        except ValueError as error:
+            raise HTTPException(422, str(error))
+        lines = [f"# study of {form['parameter']}, {form['metric']} in percent, {form['mode']}, "
+                 f"{form['events']} events, seed {form['seed']}",
+                 "value,percent,statistical_error,upper_limit,run"]
+        for r in rows:
+            number = ["" if r[k] is None else f"{r[k]:.6g}" for k in ("y", "error")]
+            lines.append(f"{r['value']:g},{number[0]},{number[1]},{int(r['limit'])},"
+                         f"{r['run'].id if r['run'] else ''}")
+        return PlainTextResponse("\n".join(lines) + "\n", media_type="text/csv", headers={
+            "Content-Disposition": 'attachment; filename="study.csv"'})
 
     return app

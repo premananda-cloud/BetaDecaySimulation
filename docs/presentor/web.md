@@ -15,7 +15,8 @@ Ctrl+C stops the server. A run in progress is stopped and marked `interrupted`.
 | New run | Done |
 | Run detail: progress, cancel, settings, log, re-run | Done |
 | Run detail: spectrum, window fraction, decay positions, exports | Done |
-| Compare, Study | Phase 5 |
+| Compare: 2 to 4 finished runs | Done |
+| Study: vary size, radius, height or resolution | Done |
 
 ## Parts
 
@@ -24,6 +25,7 @@ Ctrl+C stops the server. A run in progress is stopped and marked `interrupted`.
 | `app.py` | Routes |
 | `forms.py` | Checks the New run form |
 | `results.py` | Numbers and curves, using `analysis/` |
+| `charts.py` | What Compare and Study show |
 | `worker.py` | Runs the queue in a background thread |
 | `templates/` | Jinja pages; names starting `_` are htmx fragments |
 | `static/` | Stylesheet, crystal drawing, fonts, htmx, Plotly (all local) |
@@ -40,6 +42,13 @@ The web code calls the orchestrator and holds no simulation logic.
 
 It is a percentage of all decays of that mode. `analyze.sh` prints a plain fraction,
 so its number is 100 times smaller. The error is statistical only.
+
+## Reusing runs
+
+A study reuses a run when mode, events, crystal size, seed and tail setting all match, and
+it was made by the same simulator. That is recorded as a hash of the program and
+`environment.yml`. Thread count is ignored, as it does not change results. Runs made
+before phase 5 have no hash and are not reused.
 
 ## Safety
 

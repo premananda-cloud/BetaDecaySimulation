@@ -44,5 +44,8 @@ void EventAction::EndOfEventAction(const G4Event* event) {
     analysis->FillNtupleDColumn(9, position.y() / mm);
     analysis->FillNtupleDColumn(10, position.z() / mm);
 
+    analysis->FillNtupleDColumn(11, generator->EsumMin() / keV);
+    analysis->FillNtupleDColumn(12, generator->ToAllEvents());
+
     analysis->AddNtupleRow();
 }

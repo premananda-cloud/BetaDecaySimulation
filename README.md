@@ -4,17 +4,19 @@ A Geant4 simulation of double beta decay in a germanium detector.
 
 ## Status
 
-Phases 0 to 2 are complete:
+Phases 0 to 3 are complete:
 
 - 2νββ and 0νββ decays generated with [BxDecay0](https://github.com/BxCppDev/bxdecay0);
 - decays spread through an enriched germanium crystal that records deposited energy;
-- one row per event in a ROOT file.
+- one row per event in a ROOT file;
+- energy resolution, a region of interest and spectra in Python.
 
-Energy resolution and backgrounds are not modelled yet.
+Backgrounds and half-life sensitivity are not modelled.
 
 Docs: [architecture](docs/simulator/architecture.md) ·
 [physics and limitations](docs/simulator/physics.md) ·
 [output and commands](docs/simulator/output.md) ·
+[analysis](docs/simulator/analysis.md) ·
 [plan](docs/simulator/plan.md)
 
 ## Quick start

@@ -1,0 +1,7 @@
+# High-energy 2nubb tail only, weighted by to_all_events. Output: bb_tail.root
+/run/initialize
+/bb/mode 2nubb
+/bb/esumMin 2025 keV
+/analysis/setFileName bb_tail.root
+/random/setSeeds 12345 67890
+/run/beamOn 1000000

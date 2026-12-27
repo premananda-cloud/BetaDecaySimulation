@@ -22,6 +22,8 @@ RunAction::RunAction(const GeneratorConfig& config) : fConfig(config) {
     analysis->CreateNtupleDColumn("x_mm");
     analysis->CreateNtupleDColumn("y_mm");
     analysis->CreateNtupleDColumn("z_mm");
+    analysis->CreateNtupleDColumn("esum_min_keV");
+    analysis->CreateNtupleDColumn("to_all_events");
     analysis->FinishNtuple();
 }
 

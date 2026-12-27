@@ -25,7 +25,8 @@ Fraction of 100,000 decays that deposit all of the generated energy (within 1 ke
 ## Limitations
 
 - **No dead layer.** Real germanium detectors have an inactive outer layer, so these fractions are optimistic.
-- **No energy resolution.** `edep_keV` is the ideal deposited energy.
 - **No surroundings or backgrounds.** There is no cryostat, liquid argon or contamination.
 - **Not validated against experimental data.** The tests check internal consistency only.
 - The simulation does not compute nuclear matrix elements or half-lives.
+
+See [analysis.md](analysis.md) for energy resolution, which is applied after the simulation.

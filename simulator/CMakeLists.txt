@@ -26,7 +26,7 @@ target_include_directories(BetaDecaySimulation PRIVATE include)
 target_link_libraries(BetaDecaySimulation PRIVATE ${Geant4_LIBRARIES} BxDecay0::BxDecay0)
 
 # Macros sit next to the executable so it can be run from the build folder.
-foreach(macro run.mac run_0nubb.mac vis.mac init_vis.mac)
+foreach(macro run.mac run_0nubb.mac run_tail.mac vis.mac init_vis.mac)
   configure_file(macros/${macro} ${PROJECT_BINARY_DIR}/${macro} COPYONLY)
 endforeach()
 
@@ -34,6 +34,9 @@ enable_testing()
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_test(NAME generator
          COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tests/test_generator.py
+                 $<TARGET_FILE:BetaDecaySimulation>)
+add_test(NAME analysis
+         COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/../analysis/test_analysis.py
                  $<TARGET_FILE:BetaDecaySimulation>)
 add_test(NAME detector
          COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tests/test_detector.py

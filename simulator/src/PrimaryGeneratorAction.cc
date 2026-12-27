@@ -54,11 +54,14 @@ PrimaryGeneratorAction::PrimaryGeneratorAction(const GeneratorConfig& config,
 PrimaryGeneratorAction::~PrimaryGeneratorAction() = default;
 
 void PrimaryGeneratorAction::Configure() {
-    if (fDecay0 && fIsotope == fConfig.isotope && fMode == fConfig.mode) return;
+    // The energy range applies to 2nubb only.
+    const G4double esumMin = fConfig.mode == "2nubb" ? fConfig.esumMin : 0.0;
+    if (fDecay0 && fIsotope == fConfig.isotope && fMode == fConfig.mode && fEsumMin == esumMin) return;
 
     G4AutoLock lock(&initMutex);
     fIsotope = fConfig.isotope;
     fMode = fConfig.mode;
+    fEsumMin = esumMin;
     try {
         fDecay0 = std::make_unique<bxdecay0::decay0_generator>();
         fDecay0->set_decay_category(bxdecay0::decay0_generator::DECAY_CATEGORY_DBD);
@@ -67,8 +70,11 @@ void PrimaryGeneratorAction::Configure() {
         // 0nubb here means the light neutrino mass mechanism.
         fDecay0->set_decay_dbd_mode(fMode == "0nubb" ? bxdecay0::DBDMODE_1
                                                      : bxdecay0::DBDMODE_4);
+        // BxDecay0 works in MeV; the upper limit is above any decay energy.
+        if (fEsumMin > 0) fDecay0->set_decay_dbd_esum_range(fEsumMin / MeV, 5.0);
         InitRandom random;
         fDecay0->initialize(random);
+        fToAllEvents = fEsumMin > 0 ? fDecay0->get_to_all_events() : 1.0;
     } catch (const std::exception& error) {
         const G4String message = "Cannot set up " + fIsotope + " " + fMode + ": " + error.what();
         G4Exception("PrimaryGeneratorAction", "BB001", FatalException, message);

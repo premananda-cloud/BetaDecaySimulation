@@ -20,6 +20,9 @@ public:
 
     const G4String& Isotope() const { return fIsotope; }
     const G4String& Mode() const { return fMode; }
+    G4double EsumMin() const { return fEsumMin; }
+    // Number of unrestricted decays that one generated decay stands for.
+    G4double ToAllEvents() const { return fToAllEvents; }
 
 private:
     void Configure();
@@ -29,6 +32,8 @@ private:
     std::unique_ptr<bxdecay0::decay0_generator> fDecay0;
     G4String fIsotope;
     G4String fMode;
+    G4double fEsumMin = 0.0;
+    G4double fToAllEvents = 1.0;
 };
 
 #endif

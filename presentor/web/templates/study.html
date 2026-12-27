@@ -7,6 +7,7 @@
 {% endmacro %}
 {% block main %}
 <h1>Study</h1>
+<p>Change one setting and see how a result responds. <a href="/help#containment">What do containment and window fraction mean?</a></p>
 <form class="form" method="post" action="/study">
 <label class="field"><span>Vary</span><select name="parameter">
 {% for key, text in parameters.items() %}<option value="{{ key }}"{% if form.parameter == key %} selected{% endif %}>{{ text }}</option>{% endfor %}</select></label>

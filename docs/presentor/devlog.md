@@ -2,6 +2,15 @@
 
 Newest first. One entry per piece of work: what was done, why, and what is left.
 
+## December 2026: phase 6, ease of use
+
+**Built:** `start.sh`, Help page with links from the screens, plain failure messages,
+pages instead of raw errors, user guide, README with screenshots.
+
+**Checked:** `start.sh` on an existing installation, the busy-port message, help links.
+**Not checked:** a first-time install through `start.sh`, and the phase's "done when":
+a non-developer completing a run and a comparison with only the guide.
+
 ## December 2026: phase 5, compare and study
 
 **Built:** Compare (overlay and settings table) and Study (vary one setting).

@@ -1,7 +1,8 @@
 # Web interface
 
 ```bash
-scripts/presentor.sh              # http://127.0.0.1:8000
+./start.sh                        # set up if needed, build, open the browser
+scripts/presentor.sh              # server only, http://127.0.0.1:8000
 scripts/presentor.sh --port 8500
 ```
 
@@ -17,6 +18,7 @@ Ctrl+C stops the server. A run in progress is stopped and marked `interrupted`.
 | Run detail: spectrum, window fraction, decay positions, exports | Done |
 | Compare: 2 to 4 finished runs | Done |
 | Study: vary size, radius, height or resolution | Done |
+| Help | Done |
 
 ## Parts
 

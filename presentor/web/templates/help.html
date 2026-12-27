@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Help{% endblock %}
+{% block main %}
+<div class="text">
+<h1>Help</h1>
+<p>This program simulates <strong>double beta decay</strong> inside a germanium crystal. A nucleus of germanium-76 turns into another element and gives out two electrons. The crystal measures the energy they leave behind.</p>
+
+<h2 id="modes">The two decay modes</h2>
+<p><strong>2νββ, with two neutrinos.</strong> This has been observed. Neutrinos leave the crystal unseen and take part of the energy, so the measured energy varies.</p>
+<p><strong>0νββ, neutrinoless.</strong> This has never been observed. Experiments search for it. The electrons take all the energy, 2039 keV, so it would appear as a sharp peak.</p>
+
+<h2 id="containment">Containment</h2>
+<p>The fraction of decays that leave all their energy in the crystal. Some energy escapes, mostly from decays near the surface.</p>
+
+<h2 id="fwhm">Resolution (FWHM) and the window</h2>
+<p>A real detector does not read energy exactly. <strong>FWHM</strong>, full width at half maximum, says how wide that blur is. A smaller number is a sharper detector.</p>
+<p>The <strong>window</strong> is the energy range around 2039 keV in which a decay is counted. “± 1.25 keV” means from 2037.75 to 2040.25 keV.</p>
+
+<h2 id="fraction">Reading the fraction in the window</h2>
+<table class="t"><tbody>
+<tr><th scope="row">70.4 ± 0.1 %</th><td>The value, and how much it could differ by chance.</td></tr>
+<tr><th scope="row">&lt; 0.015 %</th><td>No decay reached the window. The true value is very likely below this (95 % limit).</td></tr>
+<tr><th scope="row">Too few events</th><td>Not enough decays near the window to give a number.</td></tr>
+</tbody></table>
+<p><strong>Effective events</strong> says how many simulated decays the number really rests on. Below 20, no value is given.</p>
+
+<h2 id="tail">Endpoint tail run</h2>
+<p>2νββ decays with almost all the energy are extremely rare. A tail run generates only those and corrects the count, so their share can still be estimated. It is under “Advanced” on New run.</p>
+
+<h2 id="seed">Seed</h2>
+<p>The starting point of the random numbers. The same settings and seed give the same result on the same installation.</p>
+
+<h2>What the model leaves out</h2>
+<p>The crystal is bare, with no inactive outer layer, no surroundings and no background radioactivity. Real detectors do worse than these numbers suggest.</p>
+</div>
+{% endblock %}

@@ -3,6 +3,7 @@
 {% block scripts %}{% if result %}{% include "_chart_scripts.html" %}{% endif %}{% endblock %}
 {% block main %}
 <h1>Compare</h1>
+<p class="muted"><a href="/help#fraction">How to read the results</a></p>
 {% if error %}<p{% if runs %} class="error"{% endif %}>{{ error }} <a href="/runs">Go to runs</a></p>{% endif %}
 {% if runs %}
 <form class="row" method="get" action="/compare">

@@ -1,13 +1,16 @@
 """Web interface over the orchestrator. It holds no simulation logic of its own."""
+import logging
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
 from fastapi import FastAPI, Form, HTTPException, Request
-from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import (FileResponse, JSONResponse, PlainTextResponse, RedirectResponse,
+                               Response)
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from orchestrator import study
@@ -78,10 +81,24 @@ def create_app(runs_dir, simulator):
         except KeyError:
             raise HTTPException(404, f"There is no run {run_id}.")
 
-    @app.exception_handler(404)
-    async def not_found(request, error):
-        return page(request, "message.html", 404, title="Not found",
-                    text=getattr(error, "detail", "Not found"))
+    @app.exception_handler(StarletteHTTPException)
+    async def refused(request, error):
+        # People get a page; scripts fetching data get JSON.
+        if "text/html" not in request.headers.get("accept", "") and error.status_code != 404:
+            return JSONResponse({"detail": error.detail}, status_code=error.status_code)
+        title = "Not found" if error.status_code == 404 else "Not possible"
+        return page(request, "message.html", error.status_code, title=title, text=error.detail)
+
+    @app.exception_handler(Exception)
+    async def broke(request, error):
+        logging.error("request failed", exc_info=error)
+        return page(request, "message.html", 500, title="Something went wrong",
+                    text="Your runs are safe. Go back and try again. If it repeats, restart the "
+                         "presenter and keep what the terminal printed.")
+
+    @app.get("/help")
+    def help_page(request: Request):
+        return page(request, "help.html")
 
     @app.get("/")
     def home():

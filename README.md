@@ -1,61 +1,86 @@
 # Beta Decay Simulation
 
-A Geant4 simulation of double beta decay in a germanium detector.
+A Geant4 simulation of **double beta decay in a germanium detector**, with a local web
+interface to run, organise and compare simulations.
 
-## Status
+It generates two-neutrino (2νββ) and neutrinoless (0νββ) decays with
+[BxDecay0](https://github.com/BxCppDev/bxdecay0), tracks them through an enriched germanium
+crystal and reports how much energy a detector would see.
 
-Phases 0 to 3 are complete:
-
-- 2νββ and 0νββ decays generated with [BxDecay0](https://github.com/BxCppDev/bxdecay0);
-- decays spread through an enriched germanium crystal that records deposited energy;
-- one row per event in a ROOT file;
-- energy resolution, a region of interest and spectra in Python.
-
-Backgrounds and half-life sensitivity are not modelled.
-
-Docs: [architecture](docs/simulator/architecture.md) ·
-[physics and limitations](docs/simulator/physics.md) ·
-[output and commands](docs/simulator/output.md) ·
-[analysis](docs/simulator/analysis.md) ·
-[plan](docs/simulator/plan.md)
+![Spectra of the two decay modes compared](docs/images/compare.png)
 
 ## Quick start
 
 ```bash
-scripts/setup.sh          # install dependencies, build, test
-scripts/run.sh run.mac    # 2νββ batch run, output lands in build/
-scripts/run.sh run_0nubb.mac
-scripts/run.sh            # interactive window (needs a display and OpenGL)
+git clone https://github.com/premananda-cloud/BetaDecaySimulation.git
+cd BetaDecaySimulation
+./start.sh
 ```
 
-After editing code: `scripts/build.sh --test`.
+The first start installs the dependencies (several GB) and builds the simulator. Later
+starts take seconds. The page opens at <http://127.0.0.1:8000>; Ctrl+C stops it.
 
 | OS | How | Tested |
 |---|---|---|
-| Linux x86-64 | `scripts/setup.sh` | Yes |
-| macOS | `scripts/setup.sh` | No |
-| Windows | `.\scripts\setup.ps1` (uses WSL2) | No |
+| Linux x86-64 | `./start.sh` | Yes |
+| macOS | `./start.sh` | No |
+| Windows | `.\scripts\setup.ps1` once, then `./start.sh` inside WSL2 | No |
 
-Dependencies are pinned in `environment.yml`.
+## Using it
 
-## Managing runs
+New here? Follow the [user guide](docs/presentor/user-guide.md). No coding is needed.
+
+**Set up a run.** Choose the decay mode and crystal size. The drawing is to scale.
+
+![New run form](docs/images/new-run.png)
+
+**Find it again.** Every run is kept with its settings, log and data.
+
+![List of runs](docs/images/runs.png)
+
+**Read the result.** Spectrum, fraction of decays in the energy window, and where the
+decays happened.
+
+![Result of one run](docs/images/run.png)
+
+**Vary one setting.** For example, how containment changes with crystal size.
+
+![Containment against crystal size](docs/images/study-results.png)
+
+## What is and is not modelled
+
+The crystal is bare germanium in vacuum. There is no inactive outer layer, no
+surroundings and no background radioactivity, and the results are not validated against
+experimental data. Real detectors do worse than these numbers suggest. See
+[physics and limitations](docs/simulator/physics.md).
+
+## Command line
 
 ```bash
-scripts/bbrun.sh run --mode 0nubb --events 20000 --name first
+scripts/bbrun.sh run --mode 0nubb --events 20000 --name first   # managed runs
 scripts/bbrun.sh list
+scripts/run.sh run_0nubb.mac                                    # simulator directly
+scripts/analyze.sh build/bb_0nubb.root                          # analyse its output
+scripts/build.sh --test                                         # rebuild and test
 ```
-
-Or use the web interface, then open the address it prints:
-
-```bash
-scripts/presentor.sh
-```
-
-See [the orchestrator](docs/presentor/orchestrator.md) and [the web interface](docs/presentor/web.md).
 
 ## Layout
 
-- `simulator/`: C++ source and macros
-- `presentor/`: run management and web interface
-- `scripts/`: setup, build and run
-- `docs/`: plan and change history
+| Folder | Contents |
+|---|---|
+| `simulator/` | C++ Geant4 simulator |
+| `analysis/` | Energy resolution and window |
+| `presentor/` | Run management and web interface |
+| `scripts/` | Setup, build, run |
+| `docs/` | Documentation and history |
+
+Dependencies are pinned in `environment.yml`.
+
+## Documentation
+
+- Simulator: [overview](docs/simulator/simulator.md), [architecture](docs/simulator/architecture.md),
+  [output](docs/simulator/output.md), [analysis](docs/simulator/analysis.md)
+- Presenter: [user guide](docs/presentor/user-guide.md), [web interface](docs/presentor/web.md),
+  [orchestrator](docs/presentor/orchestrator.md), [design](docs/presentor/design.md),
+  [devlog](docs/presentor/devlog.md)
+- [Physics and mathematics outline](docs/physics_and_mathematics/outline.md)

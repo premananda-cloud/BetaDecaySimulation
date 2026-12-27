@@ -13,6 +13,7 @@
 {% if errors.name %}<span class="error">{{ errors.name }}</span>{% endif %}</label>
 <fieldset>
 <legend>Decay mode</legend>
+<a href="/help#modes">What is the difference?</a>
 <label class="mode-0nubb"><input type="radio" name="mode" value="0nubb"{% if values.mode == "0nubb" %} checked{% endif %}> 0νββ, neutrinoless
 <span class="hint">All of the decay energy goes to the two electrons.</span></label>
 <label class="mode-2nubb"><input type="radio" name="mode" value="2nubb"{% if values.mode == "2nubb" %} checked{% endif %}> 2νββ, two neutrinos

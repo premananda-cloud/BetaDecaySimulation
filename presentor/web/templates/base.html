@@ -12,7 +12,7 @@
 <nav class="nav">
 <strong>Presenter</strong>
 {% set path = nav|default(request.url.path) %}
-{% for href, label in [("/runs", "Runs"), ("/runs/new", "New run"), ("/compare", "Compare"), ("/study", "Study")] %}
+{% for href, label in [("/runs", "Runs"), ("/runs/new", "New run"), ("/compare", "Compare"), ("/study", "Study"), ("/help", "Help")] %}
 <a href="{{ href }}"{% if path == href %} aria-current="page"{% endif %}>{{ label }}</a>
 {% endfor %}
 </nav>

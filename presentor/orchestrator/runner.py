@@ -20,6 +20,24 @@ def fingerprint(simulator):
     return digest.hexdigest()[:16]
 
 
+def explain(returncode, log_path):
+    """Says what went wrong and what to do about it, in plain words."""
+    try:
+        log = Path(log_path).read_bytes()[-20000:].decode(errors="replace")
+    except OSError:
+        log = ""
+    if "No space left on device" in log:
+        return "The disk is full. Delete old runs or free some space, then run again."
+    if returncode == -9 or "std::bad_alloc" in log:
+        return "The computer ran out of memory, or the program was killed. Try fewer events."
+    if "Cannot set up" in log:
+        return "The decay generator could not start with these settings. Check the log."
+    if "error while loading shared libraries" in log or "G4ENSDFSTATEDATA" in log:
+        return "Part of the installation is missing. Run scripts/setup.sh, then try again."
+    return (f"The simulator stopped unexpectedly (code {returncode}). Rebuild it with "
+            "scripts/build.sh --clean and run again. If it repeats, keep the log.")
+
+
 @contextmanager
 def _single_worker(store):
     """Yields True if this process is the only one running simulations."""
@@ -64,7 +82,7 @@ class Runner:
     def _execute(self, run, on_update):
         if not self.simulator.is_file():
             self.store.update(run.id, status="failed",
-                              message="simulator not built, run scripts/build.sh")
+                              message="The simulator is not built. Run scripts/build.sh.")
             return
         self.store.update(run.id, build=fingerprint(self.simulator))
         with open(run.log_file, "wb") as log:
@@ -88,7 +106,7 @@ class Runner:
             self.store.update(run.id, status="done", progress=run.settings.events)
         else:
             self.store.update(run.id, status="failed",
-                              message=f"exit code {process.returncode}, see log.txt")
+                              message=explain(process.returncode, run.log_file))
         if on_update:
             on_update(self.store.get(run.id))
 

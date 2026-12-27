@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Run {{ run.id }}{% if run.name %}: {{ run.name }}{% endif %}{% endblock %}
+{% block main %}
+<div class="row">
+<h1>Run {{ run.id }}{% if run.name %}: {{ run.name }}{% endif %}</h1>
+<span class="mode-{{ run.settings.mode }}">{{ mode_names[run.settings.mode] }}</span>
+<span class="muted">{{ run.status|capitalize }}, created {{ run.created|local_time }}</span>
+<span class="spacer"></span>
+<a href="/runs/new?source={{ run.id }}">Re-run with changes</a>
+<a class="error" href="/delete?id={{ run.id }}">Delete</a>
+</div>
+<div class="columns">
+<div class="wide">
+{% if run.status in ("queued", "running") %}
+{% include "_status.html" %}
+{% elif run.status == "done" %}
+<div class="section"><h2>Energy deposited in the crystal</h2>
+<p>Spectrum and window fraction are not available here yet. To analyse this run now:</p>
+<pre>scripts/analyze.sh {{ run.data_file }}</pre></div>
+{% elif run.status == "failed" %}
+<div class="section"><h2 class="error">Failed</h2><p>The simulator stopped before finishing. {{ run.message }}. The log shows why.</p></div>
+{% else %}
+<div class="section"><h2>{{ run.status|capitalize }}</h2><p>This run did not finish, so it has no result.</p></div>
+{% endif %}
+</div>
+<aside class="narrow section">
+<table class="t"><tbody>
+<tr><th scope="row">Decay mode</th><td class="num">{{ mode_names[run.settings.mode] }}</td></tr>
+<tr><th scope="row">Events</th><td class="num">{{ run.settings.events|thousands }}</td></tr>
+<tr><th scope="row">Radius</th><td class="num">{{ "%g"|format(run.settings.radius_cm) }} cm</td></tr>
+<tr><th scope="row">Height</th><td class="num">{{ "%g"|format(run.settings.height_cm) }} cm</td></tr>
+<tr><th scope="row">Seed</th><td class="num">{{ run.settings.seed }}</td></tr>
+{% if run.settings.esum_min_kev %}<tr><th scope="row">Tail above</th><td class="num">{{ "%g"|format(run.settings.esum_min_kev) }} keV</td></tr>{% endif %}
+<tr><th scope="row">Run folder</th><td class="num">{{ run.folder.parent.name }}/{{ run.folder.name }}</td></tr>
+</tbody></table>
+</aside>
+</div>
+<div class="section">
+<h2>Log</h2>
+{% if log %}<pre>{{ log }}</pre><a href="/runs/{{ run.id }}/log">Open full log</a>
+{% else %}<p class="muted">No log yet.</p>{% endif %}
+</div>
+{% endblock %}

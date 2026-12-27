@@ -1,0 +1,23 @@
+{# Refreshes itself while something is queued or running. Ticked boxes are kept. #}
+<div class="scroll" id="runs-table"{% if active %} hx-get="/runs/table?{{ {'name': name, 'mode': mode, 'state': state}|urlencode }}" hx-trigger="every 2s [!document.querySelector('#runs-table input:checked')]" hx-swap="outerHTML"{% endif %}>
+<table class="t">
+<thead><tr><th scope="col">Select</th><th scope="col">Run</th><th scope="col">Name</th><th scope="col">Mode</th><th scope="col" class="num">Events</th><th scope="col" class="num">Radius (cm)</th><th scope="col" class="num">Height (cm)</th><th scope="col">State</th><th scope="col">Created</th></tr></thead>
+<tbody>
+{% for run in runs %}
+<tr>
+<td><input type="checkbox" name="id" value="{{ run.id }}" aria-label="Select run {{ run.id }}"></td>
+<td>{{ run.id }}</td>
+<td><a href="/runs/{{ run.id }}">{{ run.name or "Run %d"|format(run.id) }}</a></td>
+<td class="mode-{{ run.settings.mode }}">{{ mode_names[run.settings.mode] }}{% if run.settings.esum_min_kev %} tail{% endif %}</td>
+<td class="num">{{ run.settings.events|thousands }}</td>
+<td class="num">{{ "%g"|format(run.settings.radius_cm) }}</td>
+<td class="num">{{ "%g"|format(run.settings.height_cm) }}</td>
+<td{% if run.status == "failed" %} class="error"{% endif %}>{% if run.status == "running" %}Running, about {{ run|percent }} %{% else %}{{ run.status|capitalize }}{% endif %}</td>
+<td>{{ run.created|local_time }}</td>
+</tr>
+{% else %}
+<tr><td colspan="9">No runs match these filters.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>

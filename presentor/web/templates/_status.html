@@ -1,0 +1,10 @@
+<div class="section" id="status" hx-get="/runs/{{ run.id }}/status" hx-trigger="every 1s" hx-swap="outerHTML">
+{% if run.status == "running" %}
+<div>Running, about {{ run|percent }} % (progress is approximate)</div>
+<progress value="{{ run|percent }}" max="100"></progress>
+{% else %}
+<div>Queued. It starts when the queue reaches it.</div>
+{% endif %}
+<form class="row" method="post" action="/runs/{{ run.id }}/cancel"><button>Cancel run</button>
+{% if run.status == "queued" %}<button formaction="/queue/start">Start queue</button>{% endif %}</form>
+</div>

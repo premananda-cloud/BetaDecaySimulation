@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}New run{% endblock %}
+{% macro number(field, label, unit, step) %}
+<label class="field"><span>{{ label }}</span>
+<input type="number" name="{{ field }}" id="{{ field }}" value="{{ values[field] }}" step="{{ step }}"{% if errors[field] %} aria-invalid="true"{% endif %}> {{ unit }}
+{% if errors[field] %}<span class="error">{{ errors[field] }}</span>{% endif %}</label>
+{% endmacro %}
+{% block main %}
+<div class="columns">
+<form class="form" method="post" action="/runs" novalidate>
+<h1>New run</h1>
+<label class="field section"><span>Name</span><input type="text" name="name" value="{{ values.name }}" maxlength="80">
+{% if errors.name %}<span class="error">{{ errors.name }}</span>{% endif %}</label>
+<fieldset>
+<legend>Decay mode</legend>
+<label class="mode-0nubb"><input type="radio" name="mode" value="0nubb"{% if values.mode == "0nubb" %} checked{% endif %}> 0νββ, neutrinoless
+<span class="hint">All of the decay energy goes to the two electrons.</span></label>
+<label class="mode-2nubb"><input type="radio" name="mode" value="2nubb"{% if values.mode == "2nubb" %} checked{% endif %}> 2νββ, two neutrinos
+<span class="hint">Neutrinos carry off part of the energy.</span></label>
+{% if errors.mode %}<span class="error">{{ errors.mode }}</span>{% endif %}
+</fieldset>
+<fieldset>
+<legend>Germanium crystal (cylinder)</legend>
+{{ number("radius", "Radius", "cm", "any") }}
+{{ number("height", "Height", "cm", "any") }}
+</fieldset>
+<fieldset><legend>Size of the run</legend>{{ number("events", "Events", "decays", "1") }}</fieldset>
+<details{% if errors.seed or errors.tail or values.tail %} open{% endif %}>
+<summary>Advanced</summary>
+<fieldset>
+{{ number("seed", "Seed", "", "1") }}
+<label><input type="checkbox" name="tail"{% if values.tail %} checked{% endif %}> Endpoint tail only (2νββ)
+<span class="hint">Generates just the highest energies, to estimate leakage into the window. Use about 1 000 000 events.</span></label>
+{% if errors.tail %}<span class="error">{{ errors.tail }}</span>{% endif %}
+</fieldset>
+</details>
+<div class="row section">
+<button class="primary" name="action" value="start">Start run</button>
+<button name="action" value="queue">Add to queue</button>
+</div>
+</form>
+<aside class="preview">
+<h2>Crystal to scale</h2>
+<svg id="crystal" viewBox="0 0 300 260" role="img" aria-label="Side view of the crystal">
+<path fill="none" stroke="currentColor"/>
+<text font-size="12" fill="currentColor"></text><text font-size="12" fill="currentColor"></text>
+</svg>
+<div>Volume <strong id="volume">–</strong></div>
+<div class="muted" id="uncertainty"></div>
+</aside>
+</div>
+<script src="/static/crystal.js"></script>
+{% endblock %}

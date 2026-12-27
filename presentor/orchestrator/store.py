@@ -96,6 +96,12 @@ class Store:
         with self._db() as db:
             db.execute(f"UPDATE runs SET {names} WHERE id = ?", (*fields.values(), run_id))
 
+    def claim(self, run_id):
+        """Mark a queued run as running. False if it was cancelled or deleted meanwhile."""
+        with self._db() as db:
+            return db.execute("UPDATE runs SET status = 'running' WHERE id = ? AND status = 'queued'",
+                              (run_id,)).rowcount == 1
+
     def request_cancel(self, run_id):
         run = self.get(run_id)
         if run.status in FINISHED:
@@ -111,8 +117,11 @@ class Store:
             return bool(db.execute("SELECT cancel FROM runs WHERE id = ?", (run_id,)).fetchone()[0])
 
     def delete(self, run_id):
-        if self.get(run_id).status == "running":
-            raise ValueError("cancel the run before deleting it")
+        self.get(run_id)  # raises for an unknown run
         with self._db() as db:
-            db.execute("DELETE FROM runs WHERE id = ?", (run_id,))
+            # One statement, so the worker cannot start the run in between.
+            gone = db.execute("DELETE FROM runs WHERE id = ? AND status != 'running'",
+                              (run_id,)).rowcount
+        if not gone:
+            raise ValueError("cancel the run before deleting it")
         shutil.rmtree(self.folder(run_id), ignore_errors=True)

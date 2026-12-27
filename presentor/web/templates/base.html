@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Presenter{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/vendor/htmx.min.js" defer></script>
+</head>
+<body>
+<nav class="nav">
+<strong>Presenter</strong>
+{% set path = nav|default(request.url.path) %}
+{% for href, label in [("/runs", "Runs"), ("/runs/new", "New run"), ("/compare", "Compare"), ("/study", "Study")] %}
+<a href="{{ href }}"{% if path == href %} aria-current="page"{% endif %}>{{ label }}</a>
+{% endfor %}
+</nav>
+<main>{% block main %}{% endblock %}</main>
+</body>
+</html>

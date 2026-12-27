@@ -45,11 +45,17 @@ scripts/bbrun.sh run --mode 0nubb --events 20000 --name first
 scripts/bbrun.sh list
 ```
 
-See [the orchestrator](docs/presentor/orchestrator.md).
+Or use the web interface, then open the address it prints:
+
+```bash
+scripts/presentor.sh
+```
+
+See [the orchestrator](docs/presentor/orchestrator.md) and [the web interface](docs/presentor/web.md).
 
 ## Layout
 
 - `simulator/`: C++ source and macros
-- `presentor/`: run management (web interface planned)
+- `presentor/`: run management and web interface
 - `scripts/`: setup, build and run
 - `docs/`: plan and change history

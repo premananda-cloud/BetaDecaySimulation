@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Delete{% endblock %}
+{% block main %}
+<h1>Delete {{ runs|length }} run{{ "s" if runs|length > 1 }}?</h1>
+<p>Each run’s folder, including its data, is removed. This cannot be undone.</p>
+<ul>{% for run in runs %}<li>Run {{ run.id }}{% if run.name %}, {{ run.name }}{% endif %}</li>{% endfor %}</ul>
+<form class="row" method="post" action="/delete">
+{% for run in runs %}<input type="hidden" name="id" value="{{ run.id }}">{% endfor %}
+<button class="primary">Delete</button>
+<a class="button" href="/runs">Keep</a>
+</form>
+{% endblock %}

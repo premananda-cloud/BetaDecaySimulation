@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Runs{% endblock %}
+{% block main %}
+<h1>Runs</h1>
+<form class="row" method="get" action="/runs">
+<label>Name <input type="search" name="name" value="{{ name }}"></label>
+<label>Decay mode <select name="mode"><option value="">All</option>
+{% for key, label in mode_names.items() %}<option value="{{ key }}"{% if mode == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label>State <select name="state"><option value="">All</option>
+{% for s in states %}<option value="{{ s }}"{% if state == s %} selected{% endif %}>{{ s|capitalize }}</option>{% endfor %}</select></label>
+<button>Filter</button>
+<span class="spacer"></span>
+<a class="button primary" href="/runs/new">New run</a>
+</form>
+{% if waiting %}
+<form class="row" method="post" action="/queue/start"><span>Runs are waiting in the queue.</span><button>Start queue</button></form>
+{% endif %}
+{% if not total %}
+<p>No runs yet. <a href="/runs/new">Start one</a> to see it here.</p>
+{% else %}
+<form method="get" action="/delete" class="section">
+<div class="row"><button>Delete selected</button></div>
+{% include "_table.html" %}
+</form>
+{% endif %}
+{% endblock %}

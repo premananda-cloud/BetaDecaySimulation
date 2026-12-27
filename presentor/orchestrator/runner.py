@@ -2,6 +2,7 @@
 import fcntl
 import re
 import subprocess
+import threading
 import time
 from contextlib import contextmanager
 
@@ -25,6 +26,17 @@ class Runner:
         self.store = store
         self.simulator = simulator
         self.poll_seconds = poll_seconds
+        self.stopping = threading.Event()  # set to stop the current run and the queue
+
+    def recover(self):
+        """Mark runs left "running" by a worker that died. Safe to call at any time."""
+        with _single_worker(self.store) as alone:
+            if alone:
+                self._mark_stale()
+
+    def _mark_stale(self):
+        for run in self.store.list("running"):
+            self.store.update(run.id, status="interrupted", message="the worker stopped")
 
     def work(self, on_update=None):
         """Run everything queued. Returns False if another worker is already doing so."""
@@ -32,10 +44,10 @@ class Runner:
             if not alone:
                 return False
             # We hold the lock, so anything still marked running was cut off.
-            for run in self.store.list("running"):
-                self.store.update(run.id, status="interrupted", message="the worker stopped")
-            while queued := self.store.list("queued"):
-                self._execute(queued[0], on_update)
+            self._mark_stale()
+            while not self.stopping.is_set() and (queued := self.store.list("queued")):
+                if self.store.claim(queued[0].id):
+                    self._execute(queued[0], on_update)
         return True
 
     def _execute(self, run, on_update):
@@ -43,12 +55,14 @@ class Runner:
             self.store.update(run.id, status="failed",
                               message="simulator not built, run scripts/build.sh")
             return
-        self.store.update(run.id, status="running")
         with open(run.log_file, "wb") as log:
             process = subprocess.Popen([self.simulator, "run.mac"], cwd=run.folder,
                                        stdout=log, stderr=subprocess.STDOUT)
         try:
             cancelled = self._watch(run, process, on_update)
+            if self.stopping.is_set() and process.returncode != 0:
+                self.store.update(run.id, status="interrupted", message="the server stopped")
+                return
         except BaseException:
             process.kill()
             process.wait()
@@ -70,6 +84,10 @@ class Runner:
         seen, pending = 0, b""
         with open(run.log_file, "rb") as log:
             while process.poll() is None:
+                if self.stopping.is_set():
+                    process.kill()
+                    process.wait()
+                    return False
                 if self.store.cancel_requested(run.id):
                     process.kill()
                     process.wait()

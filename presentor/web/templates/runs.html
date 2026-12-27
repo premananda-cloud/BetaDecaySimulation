@@ -19,7 +19,7 @@
 <p>No runs yet. <a href="/runs/new">Start one</a> to see it here.</p>
 {% else %}
 <form method="get" action="/delete" class="section">
-<div class="row"><button>Delete selected</button></div>
+<div class="row"><button>Delete selected</button><span class="muted">In window: {{ default_fwhm }} keV FWHM, ± {{ default_half_window }} keV.</span></div>
 {% include "_table.html" %}
 </form>
 {% endif %}

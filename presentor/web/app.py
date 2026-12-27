@@ -13,7 +13,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from orchestrator.runner import Runner
 from orchestrator.store import FINISHED, Store
 
-from . import forms
+from . import forms, results
 from .worker import Worker
 
 HERE = Path(__file__).resolve().parent
@@ -39,6 +39,9 @@ def create_app(runs_dir, simulator):
 
     templates = Jinja2Templates(directory=HERE / "templates")
     templates.env.globals.update(mode_names=MODE_NAMES, states=STATES)
+    templates.env.globals.update(in_window=results.list_cell,
+                                 default_fwhm=results.DEFAULT_FWHM,
+                                 default_half_window=results.DEFAULT_HALF_WINDOW)
     templates.env.filters.update(local_time=local_time, percent=percent,
                                  thousands=lambda n: f"{n:,}".replace(",", "\u202f"))
 
@@ -146,6 +149,36 @@ def create_app(runs_dir, simulator):
         if run.status in FINISHED:  # reload the whole page once, with the final log
             return Response(status_code=204, headers={"HX-Refresh": "true"})
         return page(request, "_status.html", run=run)
+
+    def finished(run_id):
+        run = find(run_id)
+        if run.status != "done" or not run.data_file.is_file():
+            raise HTTPException(409, "This run has no result.")
+        return run
+
+    def analyse(function, run, fwhm, half_window, view):
+        if view not in ("full", "near"):
+            raise HTTPException(422, "view must be full or near")
+        try:
+            return function(run, fwhm, half_window, view)
+        except ValueError as error:  # bad value, or a tail cut too close to the window
+            raise HTTPException(422, str(error))
+
+    @app.get("/runs/{run_id}/results")
+    def result_data(run_id: int, fwhm: float = results.DEFAULT_FWHM,
+                    window: float = results.DEFAULT_HALF_WINDOW, view: str = "full"):
+        return analyse(results.payload, finished(run_id), fwhm, window, view)
+
+    @app.get("/runs/{run_id}/spectrum.csv")
+    def spectrum_file(run_id: int, fwhm: float = results.DEFAULT_FWHM,
+                      window: float = results.DEFAULT_HALF_WINDOW, view: str = "full"):
+        text = analyse(results.spectrum_csv, finished(run_id), fwhm, window, view)
+        return PlainTextResponse(text, media_type="text/csv", headers={
+            "Content-Disposition": f'attachment; filename="run{run_id}-spectrum.csv"'})
+
+    @app.get("/runs/{run_id}/events.root")
+    def events_file(run_id: int):
+        return FileResponse(finished(run_id).data_file, filename=f"run{run_id}-events.root")
 
     @app.get("/runs/{run_id}/log")
     def log(run_id: int):

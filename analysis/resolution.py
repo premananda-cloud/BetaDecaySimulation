@@ -47,9 +47,25 @@ def probability_in_window(energy, resolution, width_in_fwhm=1.0):
     return result
 
 
-def load(path):
+def load(path, columns=None):
     with uproot.open(path) as file:
-        return file["events"].arrays(library="np")
+        return file["events"].arrays(columns, library="np")
+
+
+def spectrum(data, resolution, edges, seed=1):
+    """Fraction of ALL decays per keV in each bin, from one smearing of each event.
+
+    For a restricted (tail) sample, bins shaped by the generation limit are set to zero.
+    """
+    energy = resolution.smear(data["edep_keV"], seed)
+    widths = np.diff(edges)
+    weights = 1.0 / data["to_all_events"] / len(energy)
+    values = np.histogram(energy, bins=edges, weights=weights)[0] / widths
+    esum_min = data["esum_min_keV"][0]
+    if esum_min > 0:
+        valid_from = esum_min + 5 * resolution.sigma(esum_min)
+        values = np.where(edges[:-1] >= valid_from, values, 0.0)
+    return values
 
 
 def fraction_in_window(data, resolution, width_in_fwhm=1.0):

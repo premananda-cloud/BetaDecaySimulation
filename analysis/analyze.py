@@ -8,7 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from resolution import Q_KEV, Resolution, fraction_in_window, load, window
+from resolution import Q_KEV, Resolution, fraction_in_window, load, spectrum, window
 
 
 def plot(samples, resolution, width, seed, output):
@@ -20,14 +20,7 @@ def plot(samples, resolution, width, seed, output):
             # A restricted sample says nothing below its lower limit.
             if axis is full and data["esum_min_keV"][0] > 0:
                 continue
-            energy = resolution.smear(data["edep_keV"], seed)
-            weights = 1.0 / data["to_all_events"] / len(energy) / bin_width
-            counts, _ = np.histogram(energy, bins=edges, weights=weights)
-            esum_min = data["esum_min_keV"][0]
-            if esum_min > 0:
-                # Just above the generation limit the curve is shaped by the limit itself.
-                valid_from = esum_min + 5 * resolution.sigma(esum_min)
-                counts = np.where(edges[:-1] >= valid_from, counts, 0.0)
+            counts = spectrum(data, resolution, edges, seed)
             if counts.any():
                 axis.stairs(counts, edges, label=label)
         axis.axvspan(*window(resolution, width), alpha=0.15, color="grey")

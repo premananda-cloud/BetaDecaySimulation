@@ -14,7 +14,7 @@ Ctrl+C stops the server. A run in progress is stopped and marked `interrupted`.
 | Runs: filter, delete, start a waiting queue | Done |
 | New run | Done |
 | Run detail: progress, cancel, settings, log, re-run | Done |
-| Spectrum, window fraction, decay positions | Phase 4 |
+| Run detail: spectrum, window fraction, decay positions, exports | Done |
 | Compare, Study | Phase 5 |
 
 ## Parts
@@ -23,11 +23,23 @@ Ctrl+C stops the server. A run in progress is stopped and marked `interrupted`.
 |---|---|
 | `app.py` | Routes |
 | `forms.py` | Checks the New run form |
+| `results.py` | Numbers and curves, using `analysis/` |
 | `worker.py` | Runs the queue in a background thread |
 | `templates/` | Jinja pages; names starting `_` are htmx fragments |
-| `static/` | Stylesheet, crystal drawing, fonts, htmx (all local) |
+| `static/` | Stylesheet, crystal drawing, fonts, htmx, Plotly (all local) |
 
 The web code calls the orchestrator and holds no simulation logic.
+
+## Reading the window fraction
+
+| Shown | Meaning |
+|---|---|
+| `70.4 ± 0.1` | Value and statistical error, backed by at least 20 effective events |
+| `< 0.015` | Full run, nothing reached the window: 95 % upper limit (3 / events) |
+| too few events | Not enough near the window to quote a number; use a tail run |
+
+It is a percentage of all decays of that mode. `analyze.sh` prints a plain fraction,
+so its number is 100 times smaller. The error is statistical only.
 
 ## Safety
 

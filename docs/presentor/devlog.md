@@ -2,6 +2,23 @@
 
 Newest first. One entry per piece of work: what was done, why, and what is left.
 
+## December 2026: phase 4, visualisation
+
+**Built:** spectrum with adjustable resolution and window, window fraction, decay
+positions, PNG/SVG/CSV/ROOT export, "In window" column.
+
+**Decisions**
+- All physics stays in `analysis/`. The plotting histogram moved into `resolution.py`
+  so `analyze.py` and the page share it.
+- Full runs plot counts; tail runs plot the fraction of all decays per keV.
+- A full run with nothing in the window shows an upper limit, not zero.
+- At most 1500 decay positions are drawn.
+
+**Found while checking in a browser:** wide inputs; negative radii on the position plot.
+
+**Checked:** page values agree with `analyze.py`; click-through and exports in headless Chromium.
+**Not checked:** other browsers. Runs of several million events will be slow to open.
+
 ## December 2026: phase 3, run and history
 
 **Built:** FastAPI app with Runs, New run and Run detail, from the design handoff.

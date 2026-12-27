@@ -44,6 +44,9 @@ add_test(NAME orchestrator
 add_test(NAME web
          COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/../presentor/tests/test_web.py
                  $<TARGET_FILE:BetaDecaySimulation>)
+add_test(NAME results
+         COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/../presentor/tests/test_results.py
+                 $<TARGET_FILE:BetaDecaySimulation>)
 add_test(NAME detector
          COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tests/test_detector.py
                  $<TARGET_FILE:BetaDecaySimulation>)

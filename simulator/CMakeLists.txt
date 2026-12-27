@@ -38,6 +38,9 @@ add_test(NAME generator
 add_test(NAME analysis
          COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/../analysis/test_analysis.py
                  $<TARGET_FILE:BetaDecaySimulation>)
+add_test(NAME orchestrator
+         COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/../presentor/tests/test_orchestrator.py
+                 $<TARGET_FILE:BetaDecaySimulation>)
 add_test(NAME detector
          COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tests/test_detector.py
                  $<TARGET_FILE:BetaDecaySimulation>)

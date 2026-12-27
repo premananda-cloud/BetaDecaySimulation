@@ -38,8 +38,18 @@ After editing code: `scripts/build.sh --test`.
 
 Dependencies are pinned in `environment.yml`.
 
+## Managing runs
+
+```bash
+scripts/bbrun.sh run --mode 0nubb --events 20000 --name first
+scripts/bbrun.sh list
+```
+
+See [the orchestrator](docs/presentor/orchestrator.md).
+
 ## Layout
 
 - `simulator/`: C++ source and macros
+- `presentor/`: run management (web interface planned)
 - `scripts/`: setup, build and run
 - `docs/`: plan and change history

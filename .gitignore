@@ -21,3 +21,5 @@ target/
 .DS_Store
 spectra.png
 /patch
+# Simulation runs
+runs/
